@@ -1,0 +1,67 @@
+#define BLYNK_TEMPLATE_ID "TMPL2dLxoS0dZ"
+#define BLYNK_TEMPLATE_NAME "SpeedandLigth"
+#define BLYNK_AUTH_TOKEN "vDLpynEUTeyh5x8Jr7QgFEfLp_RICGsr"
+
+#include <WiFi.h>
+#include <WiFiClient.h>
+#include <BlynkSimpleEsp32.h>
+
+// --- Pines ---
+#define PIR_PIN 13
+#define LED_PIN 26
+#define BUZZER_PIN 27
+
+char ssid[] = "iPhone(Yulieth)";  
+char pass[] = "yulieth17";
+
+bool sistemaActivo = false;
+
+BLYNK_WRITE(V2) {
+  sistemaActivo = param.asInt();
+}
+
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(PIR_PIN, INPUT);
+  pinMode(LED_PIN, OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+
+  digitalWrite(LED_PIN, LOW);
+  digitalWrite(BUZZER_PIN, LOW);
+
+  WiFi.begin(ssid, pass);
+  Serial.print("Conectando a WiFi");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+ 
+}
+
+void loop() {
+  Blynk.run();
+    int estadoPIR = digitalRead(PIR_PIN);
+    if (estadoPIR == HIGH) {
+      Blynk.virtualWrite(V3, HIGH);
+      Serial.println("Movimiento detectado!");
+      if(sistemaActivo){
+        digitalWrite(LED_PIN, LOW);
+        digitalWrite(BUZZER_PIN, LOW);
+      } else{
+      digitalWrite(LED_PIN, HIGH);
+      digitalWrite(BUZZER_PIN, HIGH);
+      delay(1000);
+      }
+
+    } else {
+      Blynk.virtualWrite(V3, LOW );
+      digitalWrite(LED_PIN, LOW);
+      digitalWrite(BUZZER_PIN, LOW);
+      if(sistemaActivo){
+        digitalWrite(LED_PIN, HIGH);
+        digitalWrite(BUZZER_PIN, HIGH);
+      }
+    }
+  delay(100);
+}
